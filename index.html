@@ -5,146 +5,70 @@
   <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
   <title>Controle de Caixas</title>
   <style>
-    body { font-family: Arial, sans-serif; padding: 20px; background:#f6f8fb; }
-    .card { background: #fff; padding: 20px; border-radius: 8px; max-width:760px; margin: 0 auto; box-shadow:0 6px 18px rgba(0,0,0,0.06); }
+    body { font-family: Arial, sans-serif; padding: 20px 20px 110px; background:#f6f8fb; }
+    .card { background:#fff; padding:20px; border-radius:8px; max-width:760px; margin:0 auto; box-shadow:0 6px 18px rgba(0,0,0,0.06); }
     h1 { text-align:center; margin-bottom:18px; }
     label { display:block; margin:8px 0 6px; font-weight:600; }
-    select, input[type="number"], input[type="text"] { width:100%; padding:10px; font-size:16px; border:1px solid #ccc; border-radius:6px; box-sizing:border-box; }
+    select, input { width:100%; padding:10px; font-size:16px; border:1px solid #ccc; border-radius:6px; box-sizing:border-box; }
     button.primary { background:#1f6feb; color:#fff; border:none; padding:25px 35px; border-radius:8px; cursor:pointer; font-weight:600; }
-    button.primary:disabled { opacity:0.6; cursor:default; }
+    button:disabled { opacity:0.6; cursor:default; }
     .row { display:flex; gap:12px; }
     .col { flex:1; }
-    .hidden { display:none; }
-
-    /* botões fixo */
-    #btnFinalizarFixed {
-      position: fixed;
-      right: 16px;
-      top: 5%;
-      transform: translateY(-50%);
-      z-index: 9999;
-      background:#ff6b6b;
-      color:#fff;
-      border:none;
-      padding:30px;
-      border-radius:8px;
-      box-shadow:0 6px 18px rgba(0,0,0,0.12);
-      cursor:pointer;
-      font-weight:700;
+    #btnFinalizarFixed, #btnInicioFixed, #btnHistoricoFixed {
+      position:fixed; z-index:9999; color:#fff; border:none; border-radius:8px;
+      box-shadow:0 6px 18px rgba(0,0,0,0.12); cursor:pointer; font-weight:700;
     }
-    #btnInicioFixed {
-      position: fixed;
-      right: 16px;
-      bottom: 18px;
-      z-index: 9999;
-      background:#20b04b;
-      color:#fff;
-      border:none;
-      padding:30px;
-      border-radius:8px;
-      box-shadow:0 6px 18px rgba(0,0,0,0.12);
-      cursor:pointer;
-      font-weight:700;
-    }
-    #btnHistoricoFixed {
-  position: fixed;
-  
-  left: 16px;
-  bottom: 18px;
-  z-index: 9999;
-  background:#1f6feb;
-  color:#fff;
-  border:none;
-  padding:14px 16px;
-  border-radius:8px;
-  box-shadow:0 6px 18px rgba(0,0,0,0.12);
-  cursor:pointer;
-  font-weight:700;
-}
-  #historicoClose {
-        padding: 15px;
-    }
-
-
-
-    /* overlays/modal forms */
-    .overlay {
-      display:none;
-      position:fixed; inset:0; background:rgba(0,0,0,0.45); z-index:10000;
-      align-items:center; justify-content:center;
-    }
-    .overlay .box {
-      background:#fff; padding:18px; border-radius:10px; width:90%; max-width:420px;
-      box-shadow:0 12px 30px rgba(0,0,0,0.2);
-    }
+    #btnFinalizarFixed { right:16px; top:16px; background:#ff6b6b; padding:30px; }
+    #btnInicioFixed { right:16px; bottom:18px; background:#20b04b; padding:30px; }
+    #btnHistoricoFixed { left:16px; bottom:18px; background:#1f6feb; padding:14px 16px; }
+    #historicoClose { padding:15px; }
+    .overlay { display:none; position:fixed; inset:0; background:rgba(0,0,0,0.45); z-index:10000; align-items:center; justify-content:center; }
+    .overlay .box { background:#fff; padding:18px; border-radius:10px; width:90%; max-width:420px; max-height:90vh; overflow:auto; box-shadow:0 12px 30px rgba(0,0,0,0.2); }
     .overlay .actions { margin-top:12px; display:flex; gap:8px; justify-content:flex-end; }
     .small { font-size:13px; color:#666; margin-top:6px; }
-
     @media (max-width:600px) {
-      #btnFinalizarFixed, #btnInicioFixed { 
-        right: 10px; 
-        padding: 14px 16px; 
-        font-size: 14px; 
-        width: auto;
-        height: auto;
-      }
+      body { padding-top:76px; }
+      #btnFinalizarFixed, #btnInicioFixed { right:10px; padding:14px 16px; font-size:14px; }
       .row { flex-direction:column; }
-      button.primary { padding: 16px; font-size: 16px; }
+      button.primary { padding:16px; font-size:16px; }
     }
-
-    /* Toast de feedback  */
     #toast {
-      position: fixed;
-      bottom: 20px;
-      left: 50%;
-      transform: translateX(-50%);
-      background: #333;
-      color: white;
-      padding: 12px 20px;
-      border-radius: 8px;
-      font-weight: bold;
-      z-index: 20000;
-      display: none;
-      box-shadow: 0 4px 12px rgba(0,0,0,0.2);
+      position:fixed; bottom:100px; left:50%; transform:translateX(-50%); width:max-content; max-width:85%;
+      background:#333; color:#fff; padding:12px 20px; border-radius:8px; font-weight:bold;
+      z-index:20000; display:none; box-shadow:0 4px 12px rgba(0,0,0,0.2);
     }
   </style>
 </head>
 <body>
   <div class="card">
     <h1>Controle de Caixas — Sítio Nova Vinhedo</h1>
-
     <form id="meuForm">
-      <label>Motorista</label>
-      <select id="motorista" required>
-        <option value="">-- escolha --</option>
-        <option>HILTON</option>
-        <option>PAULO SILVA</option>
-        <option>PAULO</option>
-      </select>
+      <label for="motorista">Motorista</label>
+      <select id="motorista" class="motoristas" required></select>
 
-      <label>Cliente</label>
+      <label for="cliente">Cliente</label>
       <select id="cliente" required>
         <option value="">-- escolha --</option>
-        <option>AMO PASTEL</option><option>BARNABÉ</option>
-        <option>BOTECO</option><option>BONFIM</option><option>C. ESFIHA 01</option><option>C. ESFIHA 01 CENTRO</option>
+        <option>BARNABÉ</option>
+        <option>C. ESFIHA 01 CENTRO</option>
         <option>C. ESFIHA 01 INDUSTRIAL</option><option>C. ESFIHA 02 POLO</option><option>C. ESFIHA 04</option><option>C. ESFIHA 05</option><option>CATO L1</option>
         <option>CATO L2</option><option>COSTELA DE ADÃO</option><option>EDSON</option><option>GALERIA</option>
-        <option>GIANINI 1</option><option>GIANINI COPA</option>
-        <option>KOSTELA</option><option>LA BELLA</option><option>MACEDO</option><option>MANJERICÃO</option>
+        <option>GIANINI 1</option>
+        <option>KOSTELA</option><option>MACEDO</option><option>MANJERICÃO</option>
         <option>MANJERICÃO GARDEN</option><option>MARLI</option>
         <option>ORIENTAL</option><option>O ARTESAO</option><option>PANORAMA</option><option>PASTELARIA</option><option>SAL DA TERRA</option>
-        <option>S. DA ROÇA</option><option>S. DA TERRA</option><option>S. RITA</option>
+        <option>S. DA ROÇA</option><option>S. RITA</option>
         <option>SUMERBOL 01</option><option>SUMERBOL 02</option><option>SUMERBOL 03</option><option>TINHOS</option>
       </select>
 
       <div class="row" style="margin-top:10px">
         <div class="col">
-          <label>Caixas entregues</label>
-          <input type="number" id="saida" min="0" placeholder="ex: 5" required>
+          <label for="saida">Caixas entregues</label>
+          <input type="number" id="saida" min="0" step="1" inputmode="numeric" placeholder="ex: 5" required>
         </div>
         <div class="col">
-          <label>Caixas recebidas</label>
-          <input type="number" id="entrada" min="0" placeholder="ex: 2" required>
+          <label for="entrada">Caixas recebidas</label>
+          <input type="number" id="entrada" min="0" step="1" inputmode="numeric" placeholder="ex: 2" required>
         </div>
       </div>
 
@@ -152,38 +76,20 @@
         <button type="submit" class="primary" id="btnEnviar">Enviar</button>
       </div>
     </form>
-
     <p class="small">Observação: os botões <strong>Início</strong> e <strong>Finalizar</strong> (à direita) devem ser usados no começo e final da entrega <strong>sempre</strong> que iniciar ou terminar as entregas.</p>
   </div>
 
-  <!-- BOTÕES FIXOS -->
   <button id="btnFinalizarFixed" title="Finalizar ciclo">FINALIZAR</button>
   <button id="btnInicioFixed" title="Início do ciclo">INÍCIO</button>
   <button id="btnHistoricoFixed" title="Histórico">HISTÓRICO</button>
 
-
-  <!-- MODAL INFORMAÇÃO -->
-  <div id="msgOverlay" class="overlay" style="display:none; align-items:center;">
-    <div class="box">
-      <div id="msgText">Mensagem</div>
-      <div class="actions" style="margin-top:12px;">
-        <button id="msgClose" class="primary">Fechar</button>
-      </div>
-    </div>
-  </div>
-
-  <!-- MODAL INÍCIO -->
   <div id="inicioOverlay" class="overlay">
     <div class="box">
       <h3>Início da entrega</h3>
-      <label>Motorista</label>
-      <select id="inicioMotorista">
-        <option value="">-- escolha --</option>
-        <option>HILTON</option><option>PAULO SILVA</option><option>PAULO</option>
-      </select>
-      <label>Caixas no caminhão (início)</label>
-      <input type="text" id="inicioCaixas" min="0" placeholder="ex: 120">
-
+      <label for="inicioMotorista">Motorista</label>
+      <select id="inicioMotorista" class="motoristas"></select>
+      <label for="inicioCaixas">Caixas no caminhão (início)</label>
+      <input type="number" id="inicioCaixas" min="0" step="1" inputmode="numeric" placeholder="ex: 120">
       <div class="actions">
         <button id="inicioCancel">Cancelar</button>
         <button id="inicioSave" class="primary">Registrar Início</button>
@@ -191,330 +97,202 @@
     </div>
   </div>
 
-  <!-- MODAL FINALIZAR -->
   <div id="finalizarOverlay" class="overlay">
     <div class="box">
       <h3>Finalizar entrega</h3>
-      <label>Motorista</label>
-      <select id="finalMotorista">
-        <option value="">-- escolha --</option>
-        <option>HILTON</option><option>PAULO SILVA</option><option>PAULO</option>
-      </select>
-
-      <label>Caixas restantes no caminhão (final)</label>
-      <input type="text" id="finalCaixas" min="0" placeholder="ex: 10">
-
+      <label for="finalMotorista">Motorista</label>
+      <select id="finalMotorista" class="motoristas"></select>
+      <label for="finalCaixas">Caixas restantes no caminhão (final)</label>
+      <input type="number" id="finalCaixas" min="0" step="1" inputmode="numeric" placeholder="ex: 10">
       <div class="actions">
         <button id="finalCancel">Cancelar</button>
         <button id="finalSave" class="primary">Registrar Final</button>
       </div>
     </div>
   </div>
- 
+
   <div id="historicoOverlay" class="overlay">
-  <div class="box">
-    <h3>Histórico de Envios</h3>
-
-    <label>Motorista</label>
-    <select id="historicoMotorista">
-      <option value="">-- escolha --</option>
-      <option>HILTON</option>
-      <option>PAULO SILVA</option>
-      <option>PAULO</option>
-    </select>
-
-    <label style="margin-top:10px;">Selecione um envio</label>
-    <select id="historicoSelect"></select>
-
-    <pre id="historicoDetalhes"
-         style="margin-top:10px; max-height:200px; overflow:auto;"></pre>
-
-    <div class="actions">
-      <button id="historicoClose">Fechar</button>
+    <div class="box">
+      <h3>Histórico de Envios</h3>
+      <label for="historicoMotorista">Motorista</label>
+      <select id="historicoMotorista" class="motoristas"></select>
+      <label for="historicoSelect">Selecione um envio</label>
+      <select id="historicoSelect"></select>
+      <pre id="historicoDetalhes" style="margin-top:10px; max-height:200px; overflow:auto;"></pre>
+      <div class="actions"><button id="historicoClose">Fechar</button></div>
     </div>
   </div>
-</div>
 
-
-
-  <div id="toast"></div>
+  <div id="toast" role="status"></div>
 
   <script>
-  
     const SCRIPT_URL = "https://script.google.com/macros/s/AKfycbwMy7zBmol3-ny5VRCq6Dt2z6Ty-ZGjAHDnnUgTwr3KUrIu3ubd_QzVYz-iis7ut26tZA/exec";
+    const MOTORISTAS = ["HILTON", "PAULO SILVA", "PAULO"];
+    const $ = id => document.getElementById(id);
 
-    // Função para mostrar toast 
+    document.querySelectorAll(".motoristas").forEach(sel => {
+      sel.add(new Option("-- escolha --", ""));
+      MOTORISTAS.forEach(nome => sel.add(new Option(nome)));
+    });
+
+    let toastTimer;
     function showToast(msg, sucesso = true) {
-      const toast = document.getElementById("toast");
+      const toast = $("toast");
+      clearTimeout(toastTimer);
       toast.textContent = msg;
       toast.style.backgroundColor = sucesso ? "#20b04b" : "#ff6b6b";
       toast.style.display = "block";
-      setTimeout(() => toast.style.display = "none", 3000);
+      toastTimer = setTimeout(() => toast.style.display = "none", 4000);
     }
 
-    // Cooldown 
-    function aplicarCooldown(botao, segundos = 10) {
-      botao.disabled = true;
-      const textoOriginal = botao.textContent;
-      let s = segundos;
-      botao.textContent = `Aguarde... (${s})`;
+    // Guarda o id de envios sem resposta, para o reenvio não duplicar
+    const pendentes = new Map();
 
-      const intervalo = setInterval(() => {
-        s--;
-        if (s > 0) {
-          botao.textContent = `Aguarde... (${s})`;
-        } else {
-          clearInterval(intervalo);
-          botao.disabled = false;
-          botao.textContent = textoOriginal;
+    async function enviar(acao, dados, maxTentativas = 2) {
+      const chave = JSON.stringify([acao, dados]);
+      if (!pendentes.has(chave)) pendentes.set(chave, Date.now() + "-" + Math.random().toString(36).slice(2));
+      const id = pendentes.get(chave);
+
+      for (let tentativa = 1; tentativa <= maxTentativas; tentativa++) {
+        const controller = new AbortController();
+        const timer = setTimeout(() => controller.abort(), 30000);
+        try {
+          const res = await fetch(SCRIPT_URL, {
+            method: "POST",
+            body: new URLSearchParams({ acao, id, ...dados }),
+            signal: controller.signal
+          });
+          const texto = await res.text();
+          if (!/^[✅❌]/.test(texto)) throw new Error("Resposta inesperada");
+          pendentes.delete(chave);
+          const sucesso = texto.startsWith("✅");
+          showToast(texto.replace(/^[✅❌]\s*/, ""), sucesso);
+          return sucesso;
+        } catch (e) {
+          if (tentativa < maxTentativas) {
+            showToast(`Tentativa ${tentativa} falhou, tentando novamente…`, false);
+            await new Promise(r => setTimeout(r, 2500));
+          }
+        } finally {
+          clearTimeout(timer);
         }
-      }, 1000);
+      }
+      showToast("Sem confirmação. Verifique a internet e envie de novo.", false);
+      return false;
     }
 
-    async function enviarParaAppsScript(acao, dados, maxTentativas = 2) {
-  for (let tentativa = 1; tentativa <= maxTentativas; tentativa++) {
-    const controller = new AbortController();
-    const timer = setTimeout(() => controller.abort(), 15000); 
-
-    try {
-      const body = new URLSearchParams({ acao, ...dados });
-      const res = await fetch(SCRIPT_URL, {
-        method: "POST",
-        headers: { "Content-Type": "application/x-www-form-urlencoded" },
-        body,
-        signal: controller.signal
-      });
-      clearTimeout(timer);
-      const texto = await res.text();
-      const sucesso = texto.startsWith("✅");
-      showToast(texto.replace(/^[✅❌]\s*/, ""), sucesso);
-      return sucesso;
-    } catch (e) {
-      clearTimeout(timer);
-      if (tentativa < maxTentativas) {
-        showToast(`Tentativa ${tentativa} falhou, tentando novamente…`, false);
-        await new Promise(r => setTimeout(r, 2500));
-      } else {
-        showToast("Falha na conexão. Verifique sua internet.", false);
-        return false;
+    // Botão fica travado até a resposta chegar
+    async function enviarComTrava(botao, acao, dados) {
+      const textoOriginal = botao.textContent;
+      botao.disabled = true;
+      botao.textContent = "Enviando...";
+      try {
+        return await enviar(acao, dados);
+      } finally {
+        botao.disabled = false;
+        botao.textContent = textoOriginal;
       }
     }
-  }
-}
-  
 
-    
-    const form = document.getElementById('meuForm');
-    const motorista = document.getElementById('motorista');
-    const cliente = document.getElementById('cliente');
-    const saida = document.getElementById('saida');
-    const entrada = document.getElementById('entrada');
-    const btnEnviar = document.getElementById('btnEnviar');
+    // ENTREGA
+    $("meuForm").addEventListener("submit", async ev => {
+      ev.preventDefault();
+      if ($("btnEnviar").disabled) return;
+      const dados = {
+        motorista: $("motorista").value,
+        cliente: $("cliente").value,
+        saida: $("saida").value,
+        entrada: $("entrada").value
+      };
+      if (Object.values(dados).includes("")) return showToast("Preencha todos os campos", false);
 
-    const btnFinalizarFixed = document.getElementById('btnFinalizarFixed');
-    const btnInicioFixed = document.getElementById('btnInicioFixed');
+      if (await enviarComTrava($("btnEnviar"), "registro", dados)) {
+        salvarHistorico(dados);
+        $("meuForm").reset();
+      }
+    });
 
-    const msgOverlay = document.getElementById('msgOverlay');
-    const msgText = document.getElementById('msgText');
-    const msgClose = document.getElementById('msgClose');
+    // INÍCIO e FINALIZAR
+    function configurarModal(prefixo, acao, btnAbrir) {
+      const overlay = $(acao === "inicio" ? "inicioOverlay" : "finalizarOverlay");
+      const motorista = $(prefixo + "Motorista");
+      const caixas = $(prefixo + "Caixas");
+      const salvar = $(prefixo + "Save");
+      const fechar = () => {
+        overlay.style.display = "none";
+        motorista.value = "";
+        caixas.value = "";
+      };
 
-    const inicioOverlay = document.getElementById('inicioOverlay');
-    const inicioMotorista = document.getElementById('inicioMotorista');
-    const inicioCaixas = document.getElementById('inicioCaixas');
-    const inicioCancel = document.getElementById('inicioCancel');
-    const inicioSave = document.getElementById('inicioSave');
+      $(btnAbrir).onclick = () => overlay.style.display = "flex";
+      $(prefixo + "Cancel").onclick = fechar;
+      overlay.addEventListener("click", e => { if (e.target === overlay) fechar(); });
 
-    const finalizarOverlay = document.getElementById('finalizarOverlay');
-    const finalMotorista = document.getElementById('finalMotorista');
-    const finalCaixas = document.getElementById('finalCaixas');
-    const finalCancel = document.getElementById('finalCancel');
-    const finalSave = document.getElementById('finalSave');
+      salvar.onclick = async () => {
+        if (!motorista.value || !/^\d+$/.test(caixas.value)) {
+          return showToast("Informe motorista e caixas", false);
+        }
+        const dados = { motorista: motorista.value, caixas: caixas.value };
+        if (await enviarComTrava(salvar, acao, dados)) fechar();
+      };
+    }
+    configurarModal("inicio", "inicio", "btnInicioFixed");
+    configurarModal("final", "final", "btnFinalizarFixed");
 
+    // HISTÓRICO (guardado no aparelho, zera a cada dia)
+    function lerHistorico(motorista) {
+      try {
+        const chaveData = `historico_${motorista}_data`;
+        const chave = `historico_${motorista}`;
+        const hoje = new Date().toLocaleDateString("pt-BR");
+        if (localStorage.getItem(chaveData) !== hoje) {
+          localStorage.removeItem(chave);
+          localStorage.setItem(chaveData, hoje);
+        }
+        return JSON.parse(localStorage.getItem(chave)) || [];
+      } catch (e) {
+        return [];
+      }
+    }
 
-    function showMsg(text) { msgText.innerHTML = text; msgOverlay.style.display = 'flex'; }
-    function hideMsg(){ msgOverlay.style.display = 'none'; }
+    function salvarHistorico(dados) {
+      const hist = lerHistorico(dados.motorista);
+      hist.push({ dataHora: new Date().toLocaleString("pt-BR"), ...dados });
+      try {
+        localStorage.setItem(`historico_${dados.motorista}`, JSON.stringify(hist));
+      } catch (e) { /* armazenamento indisponível: o envio já foi feito */ }
+    }
 
-    function openInicio(){ inicioOverlay.style.display = 'flex'; }
-    function closeInicio(){ inicioOverlay.style.display = 'none'; inicioMotorista.value=''; inicioCaixas.value=''; }
+    let historicoAtual = [];
 
-    function openFinalizar(){ finalizarOverlay.style.display = 'flex'; }
-    function closeFinalizar(){ finalizarOverlay.style.display = 'none'; finalMotorista.value=''; finalCaixas.value=''; }
+    function mostrarDetalhes() {
+      const h = historicoAtual[$("historicoSelect").value];
+      $("historicoDetalhes").textContent = h
+        ? `Motorista: ${h.motorista}\nCliente: ${h.cliente}\nCaixas Entregues: ${h.saida}\nCaixas Recebidas: ${h.entrada}\nData/Hora: ${h.dataHora}`
+        : "";
+    }
 
-    msgClose.onclick = hideMsg;
+    function carregarHistorico() {
+      const m = $("historicoMotorista").value;
+      const select = $("historicoSelect");
+      historicoAtual = m ? lerHistorico(m) : [];
+      select.innerHTML = "";
+      historicoAtual.forEach((h, i) => select.add(new Option(`${h.dataHora} — ${h.cliente}`, i)));
+      select.selectedIndex = historicoAtual.length - 1;
+      mostrarDetalhes();
+      if (m && !historicoAtual.length) $("historicoDetalhes").textContent = "Nenhum envio hoje.";
+    }
 
-    window.onclick = function(e){
-      if (e.target === msgOverlay) hideMsg();
-      if (e.target === inicioOverlay) closeInicio();
-      if (e.target === finalizarOverlay) closeFinalizar();
+    const fecharHistorico = () => $("historicoOverlay").style.display = "none";
+    $("btnHistoricoFixed").onclick = () => {
+      $("historicoMotorista").value = "";
+      carregarHistorico();
+      $("historicoOverlay").style.display = "flex";
     };
-
-    form.addEventListener('submit', async function(ev) {
-  ev.preventDefault();
-
-  const m = motorista.value.trim();
-  const c = cliente.value.trim();
-  const s = saida.value;
-  const eVal = entrada.value;
-
-  if (!m || !c || s === "" || eVal === "") {
-    showToast("Preencha todos os campos", false);
-    return; // sai sem travar o botão
-  }
-
-  aplicarCooldown(btnEnviar, 8); 
-
-  const sucesso = await enviarParaAppsScript("registro", {
-    motorista: m, cliente: c, saida: s, entrada: eVal
-  });
-
-  if (sucesso) form.reset();
-});
-
-    btnInicioFixed.addEventListener('click', openInicio);
-    inicioCancel.addEventListener('click', closeInicio);
-
-    inicioSave.addEventListener('click', async function(){
-      aplicarCooldown(inicioSave, 8);
-      const m = inicioMotorista.value.trim();
-      const caixas = inicioCaixas.value;
-      if (!m || caixas === "") {
-        showToast("Informe motorista e caixas", false);
-        return;
-      }
-
-      await enviarParaAppsScript("inicio", {
-        motorista: m,
-        caixas: caixas
-      });
-      closeInicio();
-    });
-
-    // FINALIZA
-    btnFinalizarFixed.addEventListener('click', openFinalizar);
-    finalCancel.addEventListener('click', closeFinalizar);
-
-    finalSave.addEventListener('click', async function(){
-      aplicarCooldown(finalSave, 8);
-      const m = finalMotorista.value.trim();
-      const caixas = finalCaixas.value;
-      if (!m || caixas === "") {
-        showToast("Informe motorista e caixas", false);
-        return;
-      }
-
-      await enviarParaAppsScript("final", {
-        motorista: m,
-        caixas: caixas
-      });
-      closeFinalizar();
-    });
+    $("historicoClose").onclick = fecharHistorico;
+    $("historicoOverlay").addEventListener("click", e => { if (e.target === $("historicoOverlay")) fecharHistorico(); });
+    $("historicoMotorista").onchange = carregarHistorico;
+    $("historicoSelect").onchange = mostrarDetalhes;
   </script>
- <script>
-/* HISTORICO PRA PROVAR */
-
-const btnHistoricoFixed = document.getElementById('btnHistoricoFixed');
-const historicoOverlay = document.getElementById('historicoOverlay');
-const historicoMotorista = document.getElementById('historicoMotorista');
-const historicoSelect = document.getElementById('historicoSelect');
-const historicoDetalhes = document.getElementById('historicoDetalhes');
-const historicoClose = document.getElementById('historicoClose');
-
-function getHistoricoKeyPorMotorista(m) {
-  return m ? `historico_${m}` : null;
-}
-
-
-btnHistoricoFixed.onclick = () => {
-  historicoOverlay.style.display = 'flex';
-  historicoMotorista.value = '';
-  historicoSelect.innerHTML = ' ';
-  historicoDetalhes.textContent = '';
-};
-
-
-historicoClose.onclick = () => historicoOverlay.style.display = 'none';
-
-historicoMotorista.onchange = () => carregarHistoricoPorMotorista();
-
-function carregarHistoricoPorMotorista() {
-  const m = historicoMotorista.value;
-  historicoSelect.innerHTML = '';
-  historicoDetalhes.textContent = '';
-
-  if (!m) return;
-
-  verificarResetDiario(m);
-
-  const key = getHistoricoKeyPorMotorista(m);
-  const hist = JSON.parse(localStorage.getItem(key)) || [];
-
-  hist.forEach((h, i) => {
-    const opt = document.createElement('option');
-    opt.value = i;
-    opt.textContent = `${h.dataHora} — ${h.cliente}`;
-    historicoSelect.appendChild(opt);
-  });
-
-  if (hist.length > 0) {
-    historicoSelect.selectedIndex = hist.length - 1;
-    historicoSelect.onchange();
-  }
-}
-
-
-historicoSelect.onchange = () => {
-  const m = historicoMotorista.value;
-  if (!m) return;
-
-  const key = getHistoricoKeyPorMotorista(m);
-  const hist = JSON.parse(localStorage.getItem(key)) || [];
-  const i = historicoSelect.value;
-  if (i === "") return;
-
-  historicoDetalhes.textContent =
-`Motorista: ${hist[i].motorista}
-Cliente: ${hist[i].cliente}
-Caixas Entregues: ${hist[i].saida}
-Caixas Recebidas: ${hist[i].entrada}
-Data/Hora: ${hist[i].dataHora}`;
-};
-
-const _envioOriginal = enviarParaAppsScript;
-enviarParaAppsScript = async function(acao, dados) {
-  const ok = await _envioOriginal(acao, dados);
-  if (ok && acao === "registro") {
-    verificarResetDiario(dados.motorista);
-    const key = getHistoricoKeyPorMotorista(dados.motorista);
-    const hist = JSON.parse(localStorage.getItem(key)) || [];
-    hist.push({
-      dataHora: new Date().toLocaleString(),
-      ...dados
-    });
-    localStorage.setItem(key, JSON.stringify(hist));
-  }
-  return ok;
-};
-function hojeLocal() {
-  return new Date().toLocaleDateString('pt-BR'); 
-}
-
-function verificarResetDiario(motorista) {
-  if (!motorista) return;
-
-  const dataKey = `historico_${motorista}_data`;
-  const histKey = `historico_${motorista}`;
-
-  const hoje = hojeLocal();
-  const salvo = localStorage.getItem(dataKey);
-
-  // primeira vez no dia OU dia mudou
-  if (salvo !== hoje) {
-    localStorage.removeItem(histKey);
-    localStorage.setItem(dataKey, hoje);
-  }
-}
-</script>
-
-
 </body>
 </html>
