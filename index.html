@@ -213,8 +213,8 @@
     });
 
     // INÍCIO e FINALIZAR
-    function configurarModal(prefixo, acao, btnAbrir) {
-      const overlay = $(acao === "inicio" ? "inicioOverlay" : "finalizarOverlay");
+    function configurarModal(prefixo, acao, overlayId, btnAbrir) {
+      const overlay = $(overlayId);
       const motorista = $(prefixo + "Motorista");
       const caixas = $(prefixo + "Caixas");
       const salvar = $(prefixo + "Save");
@@ -229,15 +229,15 @@
       overlay.addEventListener("click", e => { if (e.target === overlay) fechar(); });
 
       salvar.onclick = async () => {
-        if (!motorista.value || !/^\d+$/.test(caixas.value)) {
-          return showToast("Informe motorista e caixas", false);
-        }
-        const dados = { motorista: motorista.value, caixas: caixas.value };
+        if (!motorista.value) return showToast("Escolha o motorista", false);
+        if (!caixas.value.trim()) return showToast("Informe as caixas", false);
+
+        const dados = { motorista: motorista.value, caixas: caixas.value.trim() };
         if (await enviarComTrava(salvar, acao, dados)) fechar();
       };
     }
-    configurarModal("inicio", "inicio", "btnInicioFixed");
-    configurarModal("final", "final", "btnFinalizarFixed");
+    configurarModal("inicio", "inicio", "inicioOverlay", "btnInicioFixed");
+    configurarModal("final", "final", "finalizarOverlay", "btnFinalizarFixed");
 
     // HISTÓRICO (guardado no aparelho, zera a cada dia)
     function lerHistorico(motorista) {
